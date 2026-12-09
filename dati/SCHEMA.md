@@ -1,51 +1,56 @@
 # Scheda Dati — Festival Segnale
 
-Documentazione della struttura dati utilizzata per gestire il programma e le sedi del festival immaginario *Segnale*.
+Documentazione della struttura dati ospitata su **Supabase** per gestire dinamicamente il programma, le sedi e la galleria fotografica del festival immaginario *Segnale*.
 
 ## 1. Entità
-Il modello dati si basa su due tabelle principali ospitate su un **Foglio Google pubblicato sul web in formato CSV**:
-* **Sede** (foglio `sedi` — pubblicato in CSV): rappresenta i luoghi fisici che ospitano il festival.
-* **Evento** (foglio `eventi` — pubblicato in CSV): rappresenta i singoli appuntamenti in programma (incontri, laboratori, mostre).
+Il database si basa su due tabelle principali nel schema `public`:
+* **`sedi`**: rappresenta i luoghi fisici che ospitano il festival, completi di immagini e coordinate geografiche.
+* **`eventi`**: rappresenta i singoli appuntamenti in programma (incontri, laboratori, mostre).
 
 ---
 
 ## 2. Campi delle entità
 
-### Entità `Sede`
+### Tabella `sedi`
 
-| Campo | Tipo | Descrizione | Esempio |
+| Campo | Tipo (Supabase) | Descrizione | Esempio |
 | :--- | :--- | :--- | :--- |
-| `id` | Numero intero | Identificativo univoco della sede | `1` |
-| `nome` | Stringa | Nome dello spazio e denominazione della sede | `Officina Nord — Sede centrale` |
-| `indirizzo` | Stringa | Indirizzo stradale e città | `Corso Duca degli Abruzzi 24, Torino` |
+| `id` | `int8` (Intero) | Chiave primaria univoca della sede | `1` |
+| `nome` | `text` | Nome dello spazio nel festival e denominazione della sede | `"Officina Nord — Sede centrale"` |
+| `indirizzo` | `text` | Indirizzo stradale e città | `"Corso Duca degli Abruzzi 24, Torino"` |
+| `luogo` | `text` | Nome istituzionale dell'edificio o campus | `"Politecnico, sede centrale"` |
+| `immagine` | `text` | Percorso relativo della fotografia della sede | `"assets/luoghi/sede-centrale.jpg"` |
+| `immagine_alt` | `text` | Testo alternativo per l'accessibilità della foto | `"Facciata della sede centrale del Politecnico..."` |
+| `latitudine` | `float8` (Decimale) | Coordinata geografica (latitudine) | `45.0619` |
+| `longitudine` | `float8` (Decimale) | Coordinata geografica (longitudine) | `7.6607` |
 
-### Entità `Evento`
+### Tabella `eventi`
 
-| Campo | Tipo | Descrizione | Esempio |
+| Campo | Tipo (Supabase) | Descrizione | Esempio |
 | :--- | :--- | :--- | :--- |
-| `id` | Numero intero | Identificativo univoco dell'evento | `1` |
-| `titolo` | Stringa | Titolo dell'appuntamento | `Lettere in movimento` |
-| `data` | Stringa (Data ISO) | Giorno dell'evento (`AAAA-MM-GG`) | `2026-06-12` |
-| `orario` | Stringa | Ora di inizio (`HH:MM`) | `10:00` |
-| `categoria` | Stringa | Tipologia di attività (`Incontro`, `Laboratorio`, `Mostra`) | `Incontro` |
-| `descrizione` | Stringa | Breve testo descrittivo dell'evento | `Come cambia un messaggio quando cambiano le lettere?...` |
-| `immagine` | Stringa | Percorso relativo del file grafico associato | `assets/lettere-in-movimento.svg` |
-| `immagine_alt` | Stringa | Testo alternativo per l'accessibilità dell'immagine | `Lettere geometriche disposte su una griglia` |
-| `sede_id` | Numero intero | Chiave esterna che collega l'evento alla sua sede | `1` |
+| `id` | `int8` (Intero) | Chiave primaria univoca dell'evento | `1` |
+| `titolo` | `text` | Titolo dell'appuntamento | `"Lettere in movimento"` |
+| `data` | `text` | Giorno dell'evento in formato ISO (`AAAA-MM-GG`) | `"2026-06-12"` |
+| `orario` | `text` | Ora di inizio (`HH:MM`) | `"10:00"` |
+| `categoria` | `text` | Tipologia di attività (`Incontro`, `Laboratorio`, `Mostra`) | `"Incontro"` |
+| `descrizione` | `text` | Breve testo descrittivo dell'evento | `"Come cambia un messaggio quando cambiano le lettere?..."` |
+| `immagine` | `text` | Percorso relativo dell'illustrazione associata | `"assets/lettere-in-movimento.svg"` |
+| `immagine_alt` | `text` | Testo alternativo per l'accessibilità dell'illustrazione | `"Lettere geometriche disposte su una griglia"` |
+| `sede_id` | `int8` (Intero) | Chiave esterna che collega l'evento alla sua sede | `1` |
 
 ---
 
-## 3. Chiavi primarie
-* **`Sede.id`**: chiave primaria numerica, univoca all'interno del foglio `sedi` e stabile nel tempo.
-* **`Evento.id`**: chiave primaria numerica, univoca all'interno del foglio `eventi` e stabile nel tempo (non richiede numerazione consecutiva).
+## 3. Chiavi primarie e sicurezza (RLS)
+* **Chiavi primarie:** `sedi.id` ed `eventi.id` sono chiavi primarie numeriche (`int8`), univoche e stabili.
+* **Regole di accesso:** Su entrambe le tabelle è attiva la **Row Level Security (RLS)** con una policy di sola lettura pubblica (`SELECT` per tutti con condizione `true`) e permesso `GRANT SELECT` al ruolo `anon`. Nessuna operazione di scrittura, modifica o eliminazione è consentita dal sito pubblico.
 
 ---
 
 ## 4. Relazioni
-Tra **Sede** ed **Evento** esiste una relazione **uno-a-molti (1:N)**:
-* Una **Sede** può ospitare più eventi (`0` o molti).
+Tra **`sedi`** ed **`eventi`** esiste una relazione **uno-a-molti (1:N)**:
+* Una **Sede** può ospitare zero o più eventi.
 * Ogni **Evento** si svolge in una sola sede.
-* Il collegamento avviene tramite la chiave esterna **`Evento.sede_id`**, che fa riferimento alla chiave primaria **`Sede.id`**.
+* Il vincolo di chiave esterna (`eventi_sede_id_fkey`) collega **`eventi.sede_id`** a **`sedi.id`**, impedendo l'inserimento di eventi associati a sedi inesistenti.
 
 ---
 
@@ -56,16 +61,14 @@ Tra **Sede** ed **Evento** esiste una relazione **uno-a-molti (1:N)**:
 ---
 
 ## 6. Gestione e aggiornamento
-* **Chi aggiorna i dati**: chi gestisce il progetto (studente/redazione del festival).
-* **Come avviene l'aggiornamento**: modificando direttamente le celle nei fogli `sedi` ed `eventi` su Google Sheets (mantenendo intatte le intestazioni delle colonne e la coerenza degli ID). Essendo i fogli pubblicati sul web in formato CSV, le modifiche risultano subito disponibili online senza dover toccare il codice sorgente né effettuare commit o push sulla repository.
+* **Chi aggiorna i dati:** chi gestisce il progetto (studente/redazione del festival).
+* **Come avviene l'aggiornamento:** direttamente dal pannello web di **Supabase (Table Editor)**, modificando o aggiungendo righe nelle tabelle `sedi` ed `eventi`. Le modifiche sono immediatamente visibili sul sito senza dover toccare il codice né effettuare nuovi commit nella repository.
 
 ---
 
-## 7. Che cosa mostra la pagina
-La pagina **Programma** (`programma.html`) scarica dinamicamente i dati dai due indirizzi CSV pubblicati, incrocia ciascun evento con la corrispondente sede (tramite `sede_id`, mostrando `"Sede da definire"` se non trovata) e presenta all'utente l'elenco completo degli appuntamenti con:
-* Data formattata, orario e categoria;
-* Titolo, descrizione e illustrazione dedicata;
-* Nome della sede in cui si svolge l'evento.
+## 7. Che cosa mostrano le pagine
+* **`programma.html`:** interroga le tabelle `eventi` e `sedi` tramite `supabase-js`, abbina ogni evento al nome della rispettiva sede tramite `sede_id` e genera le schede degli appuntamenti (mostrando «Sede da definire» se una sede non viene trovata).
+* **`info.html`:** legge `sedi` ed `eventi` da Supabase per costruire dinamicamente la galleria fotografica (avviando Swiper solo dopo il caricamento delle immagini) e le schede delle tre sedi complete di luogo, indirizzo, link alle indicazioni ed elenco degli appuntamenti ospitati.
 
 ---
 
@@ -73,21 +76,27 @@ La pagina **Programma** (`programma.html`) scarica dinamicamente i dati dai due 
 
 ```mermaid
 erDiagram
-    SEDE ||--o{ EVENTO : "ospita"
-    SEDE {
-        int id PK
-        string nome
-        string indirizzo
+    SEDI ||--o{ EVENTI : "ospita"
+    SEDI {
+        int8 id PK
+        text nome
+        text indirizzo
+        text luogo
+        text immagine
+        text immagine_alt
+        float8 latitudine
+        float8 longitudine
     }
-    EVENTO {
-        int id PK
-        string titolo
-        string data
-        string orario
-        string categoria
-        string descrizione
-        string immagine
-        string immagine_alt
-        int sede_id FK
+    EVENTI {
+        int8 id PK
+        text titolo
+        text data
+        text orario
+        text categoria
+        text descrizione
+        text immagine
+        text immagine_alt
+        int8 sede_id FK
     }
 ```
+

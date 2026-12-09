@@ -4,7 +4,6 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Programma — Segnale Festival</title>
-  <link rel="stylesheet" href="https://googleapis.com">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -39,9 +38,15 @@
     </div>
   </footer>
 
+  <!-- Libreria supabase-js da CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+
+
   <script>
-    const URL_EVENTI_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRkEdmuJgjyvGVFhWlNwKH-EIDTtkkVzPii1BML-F8shsijR8e5KTQymoNUjL-ny70fVdB1jIUcX9Ru/pub?gid=99003563&single=true&output=csv';
-    const URL_SEDI_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRkEdmuJgjyvGVFhWlNwKH-EIDTtkkVzPii1BML-F8shsijR8e5KTQymoNUjL-ny70fVdB1jIUcX9Ru/pub?gid=231021097&single=true&output=csv';
+    const SUPABASE_URL = 'https://ymkvkzbgfjzezmiqhwny.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_KiI9w7qTRKJyNyyIkllTpA_qYKHvL6y';
+
+    const clientSupabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     function formattaData(dataIso) {
       const [anno, mese, giorno] = dataIso.split('-').map(Number);
@@ -54,79 +59,22 @@
       return testo.charAt(0).toUpperCase() + testo.slice(1);
     }
 
-    function parseCSV(testo) {
-      const righe = [];
-      let rigaCorrente = [];
-      let valoreCorrente = '';
-      let traVirgolette = false;
-
-      for (let i = 0; i < testo.length; i++) {
-        const char = testo[i];
-        const nextChar = testo[i + 1];
-
-        if (char === '"') {
-          if (traVirgolette && nextChar === '"') {
-            valoreCorrente += '"';
-            i++;
-          } else {
-            traVirgolette = !traVirgolette;
-          }
-        } else if (char === ',' && !traVirgolette) {
-          rigaCorrente.push(valoreCorrente.trim());
-          valoreCorrente = '';
-        } else if ((char === '\r' || char === '\n') && !traVirgolette) {
-          if (char === '\r' && nextChar === '\n') i++;
-          rigaCorrente.push(valoreCorrente.trim());
-          if (rigaCorrente.some((cella) => cella !== '')) {
-            righe.push(rigaCorrente);
-          }
-          rigaCorrente = [];
-          valoreCorrente = '';
-        } else {
-          valoreCorrente += char;
-        }
-      }
-
-      if (valoreCorrente !== '' || rigaCorrente.length > 0) {
-        rigaCorrente.push(valoreCorrente.trim());
-        if (rigaCorrente.some((cella) => cella !== '')) {
-          righe.push(rigaCorrente);
-        }
-      }
-
-      if (righe.length < 2) return [];
-
-      const intestazioni = righe[0].map((colonna) => colonna.replace(/^\uFEFF/, '').trim());
-      return righe.slice(1).map((riga) => {
-        const oggetto = {};
-        intestazioni.forEach((chiave, indice) => {
-          oggetto[chiave] = riga[indice] ?? '';
-        });
-        return oggetto;
-      });
-    }
-
     async function caricaProgramma() {
       const messaggioStato = document.getElementById('stato-programma');
       const griglia = document.getElementById('griglia-eventi');
 
       try {
         const [rispostaEventi, rispostaSedi] = await Promise.all([
-          fetch(URL_EVENTI_CSV),
-          fetch(URL_SEDI_CSV)
+          clientSupabase.from('eventi').select('*').order('id', { ascending: true }),
+          clientSupabase.from('sedi').select('*')
         ]);
 
-        if (!rispostaEventi.ok || !rispostaSedi.ok) {
-          throw new Error('Errore nel caricamento dei file CSV');
+        if (rispostaEventi.error || rispostaSedi.error) {
+          throw rispostaEventi.error || rispostaSedi.error;
         }
 
-        const [testoEventi, testoSedi] = await Promise.all([
-          rispostaEventi.text(),
-          rispostaSedi.text()
-        ]);
-
-        const eventi = parseCSV(testoEventi);
-        const sedi = parseCSV(testoSedi);
+        const eventi = rispostaEventi.data;
+        const sedi = rispostaSedi.data;
 
         if (!Array.isArray(eventi) || eventi.length === 0) {
           messaggioStato.textContent = 'Nessun evento in programma al momento.';
@@ -134,13 +82,13 @@
         }
 
         const mappaSedi = new Map(
-          sedi.map((sede) => [String(sede.id).trim(), sede.nome])
+          sedi.map((sede) => [sede.id, sede.nome])
         );
 
         messaggioStato.remove();
 
         eventi.forEach((evento) => {
-          const nomeSede = mappaSedi.get(String(evento.sede_id).trim()) || 'Sede da definire';
+          const nomeSede = mappaSedi.get(evento.sede_id) || 'Sede da definire';
           const dataFormattata = formattaData(evento.data);
 
           const articolo = document.createElement('article');
@@ -177,7 +125,7 @@
         });
       } catch (errore) {
         console.error(errore);
-        messaggioStato.textContent = 'Impossibile caricare il programma. Verifica che i file dati siano disponibili.';
+        messaggioStato.textContent = 'Impossibile caricare il programma. Verifica che il database sia attivo e accessibile.';
       }
     }
 
@@ -185,6 +133,4 @@
   </script>
 </body>
 </html>
-
-
 

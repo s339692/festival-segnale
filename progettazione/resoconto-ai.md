@@ -13,3 +13,14 @@
 * **Come ho verificato:** Ho controllato che l'importazione dei CSV nel foglio di calcolo separasse correttamente tutte le colonne, quindi ho verificato nel browser il caricamento remoto dei due fogli pubblicati, accertandomi che le 6 schede degli eventi venissero generate correttamente, che le virgole presenti nelle descrizioni non spezzassero i campi e che l'associazione tra `sede_id` e nome della sede funzionasse come nella versione JSON.
 * **Problemi avuti e come li ho risolti:**
   * *Riferimenti ai percorsi locali invece che agli URL online:* nella prima risposta lo script puntava a file CSV locali non esistenti; ho chiarito che i fogli erano stati pubblicati su Google Sheets e fornito i due link `.csv` completi per inserirli nelle chiamate `fetch`.
+
+### Sessione 3
+## Sessione 2
+
+* **Che cosa ho chiesto:** Ho chiesto supporto per configurare il database su Supabase (tabelle `sedi` ed `eventi`, tipi di dato, chiave esterna e regole RLS di sola lettura), per collegare `programma.html` e `info.html` a Supabase tramite `supabase-js` da CDN, per eseguire le verifiche funzionali richieste e per aggiornare la documentazione in `dati/SCHEMA.md`.
+* **Che cosa ho usato, modificato o scartato:** Ho utilizzato la configurazione delle tabelle e delle policy su Supabase, l'integrazione di `supabase-js` in `programma.html` e `info.html` (con caricamento dinamico della galleria Swiper dopo l'arrivo delle immagini e generazione delle schede sedi con gli eventi ospitati) e la scheda dati aggiornata. Ho invece adattato manualmente i selettori al mio codice HTML/CSS esistente e corretto gli URL completi delle librerie CDN e dei link a Google Maps.
+* **Come ho verificato:** Ho eseguito tutte le verifiche previste dal punto 7 tramite Live Server: modifica in tempo reale del nome di una sede dal pannello Supabase, test del vincolo di chiave esterna su `sede_id`, rimozione e ripristino della policy RLS di `eventi` (verificando lo stato vuoto), test con `publishable key` errata (verificando i messaggi d'errore senza bloccare il resto della pagina) e controllo dello scorrimento della galleria Swiper.
+* **Problemi avuti e come li ho risolti:**
+  * *Accesso API disattivato inizialmente:* nelle impostazioni delle tabelle su Supabase l'opzione `Data API access` non era attiva; l'ho abilitata esponendo entrambe le tabelle (`sedi` ed `eventi`).
+  * *Indirizzi CDN e Google Maps troncati durante la copia:* alcuni link copiati dalla chat risultavano accorciati al solo dominio principale; li ho verificati e sostituiti con gli URL completi della libreria `supabase-js` e della ricerca su Google Maps.
+

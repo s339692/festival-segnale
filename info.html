@@ -185,47 +185,19 @@
       <p class="reading-text">La partecipazione a tutti gli appuntamenti di Segnale è gratuita e aperta a chiunque sia spinto dalla curiosità. Non è richiesta alcuna iscrizione preventiva per accedere alle mostre o per assistere ai panel informativi.</p>
     </section>
 
-    <!-- STRUTTURA DELLA GALLERIA ORIZZONTALE -->
-    <section class="content-section" aria-label="Galleria fotografica delle sedi">
+        <!-- STRUTTURA DELLA GALLERIA ORIZZONTALE -->
+    <section class="content-section" aria-label="Galleria fotografica delle sedi" aria-live="polite">
       <h2>Esplora le sedi</h2>
+      <p id="stato-galleria" class="reading-text">Caricamento della galleria in corso...</p>
       
-      <div class="swiper">
-        <div class="swiper-wrapper">
-          
-          <!-- Slide 1: Sede Centrale -->
-          <div class="swiper-slide">
-            <img src="assets/luoghi/sede-centrale.jpg" alt="Ingresso monumentale della Sede Centrale del festival in Corso Duca degli Abruzzi" width="1200" height="600">
-            <div class="gallery-caption">
-              <h3>Officina Nord</h3>
-              <p>Sede centrale — Corso Duca degli Abruzzi 24 — Officina Nord nel festival immaginario.</p>
-            </div>
-          </div>
-          
-          <!-- Slide 2: Politecnico al Valentino -->
-          <div class="swiper-slide">
-            <img src="assets/luoghi/politecnico-valentino.jpg" alt="Facciata dello storico Castello del Valentino" width="1200" height="600">
-            <div class="gallery-caption">
-              <h3>Spazio Forma</h3>
-              <p>Politecnico al Valentino — Viale Mattioli 39 — Spazio Forma nel festival immaginario.</p>
-            </div>
-          </div>
-          
-          <!-- Slide 3: Sede di Mirafiori -->
-          <div class="swiper-slide">
-            <img src="assets/luoghi/mirafiori.jpg" alt="I padiglioni industriali della sede di Mirafiori" width="1200" height="600">
-            <div class="gallery-caption">
-              <h3>Cortile Comune</h3>
-              <p>Sede di Mirafiori — Corso Luigi Settembrini 178 — Cortile Comune nel festival immaginario.</p>
-            </div>
-          </div>
-          
-        </div>
-        
-        <!-- Frecce posizionate sui LATI sinistro e destro -->
+      <div class="swiper" id="galleria-sedi" hidden>
+        <div class="swiper-wrapper" id="galleria-wrapper"></div>
         <div class="swiper-button-prev"></div>
         <div class="swiper-button-next"></div>
       </div>
-      <!-- Sezione Mappa uMap -->
+    </section>
+
+    <!-- Sezione Mappa uMap -->
     <section class="content-section">
       <h2>La mappa delle sedi</h2>
       <div class="map-container">
@@ -239,36 +211,15 @@
       </p>
     </section>
 
-    <!-- Elenco delle sedi con indirizzi e collegamenti a Google Maps -->
-    <section class="content-section">
-      <h2>Le tre sedi e le indicazioni</h2>
-      <ul class="venues">
-        <li>
-          <strong>Sede centrale:</strong> Corso Duca degli Abruzzi 24, Torino<br>
-          <a href="https://www.google.com/maps/search/?api=1&query=Corso+Duca+degli+Abruzzi+24+Torino" target="_blank" rel="noopener">Ottieni indicazioni (Google Maps)</a>
-        </li>
-        <li style="margin-top: 1rem;">
-          <strong>Politecnico al Valentino:</strong> Viale Mattioli 39, Torino<br>
-          <a href="https://www.google.com/maps/search/?api=1&query=Viale+Mattioli+39+Torino" target="_blank" rel="noopener">Ottieni indicazioni (Google Maps)</a>
-        </li>
-        <li style="margin-top: 1rem;">
-          <strong>Sede di Mirafiori:</strong> Corso Luigi Settembrini 178, Torino<br>
-          <a href="https://www.google.com/maps/search/?api=1&query=Corso+Luigi+Settembrini+178+Torino" target="_blank" rel="noopener">Ottieni indicazioni (Google Maps)</a>
-        </li>
-      </ul>
-    </section>
+
+       <!-- SCHEDE DINAMICHE DELLE SEDI E DEGLI EVENTI OSPITATI -->
+    <section class="content-section" aria-live="polite">
+      <h2>Le sedi e gli appuntamenti ospitati</h2>
+      <p id="stato-sedi" class="reading-text">Caricamento delle sedi e degli eventi in corso...</p>
+      <ul class="directions-list" id="lista-sedi"></ul>
     </section>
 
-    <section class="content-section" aria-labelledby="sedi-festival">
-      <h2 id="sedi-festival">Le nostre tre sedi</h2>
-      <p class="reading-text">Il festival si sviluppa all'interno di tre ambienti principali, pensati per accogliere al meglio tipologie differenti di esperienze visive e laboratoriali:</p>
-      <ul class="venues">
-        <li><strong>Officina Nord (Sede centrale):</strong> lo spazio adibito al confronto, dove si tengono i dibattiti, l'esposizione e i progetti condivisi.</li>
-        <li><strong>Spazio Forma (Politecnico al Valentino):</strong> l'area dedicata alle attività pratiche e ai laboratori con materiali di recupero.</li>
-        <li><strong>Cortile Comune (Sede di Mirafiori):</strong> la grande corte all'aperto ideale per i percorsi guidati e le collezioni di manifesti.</li>
-      </ul>
-    </section>
-        <section class="content-section" aria-labelledby="titolo-meteo">
+    <section class="content-section" aria-labelledby="titolo-meteo">
       <h2 id="titolo-meteo">Meteo a Torino adesso</h2>
       <p class="reading-text">
         Condizioni meteorologiche rilevate in tempo reale a Torino (si tratta del meteo di oggi, non delle previsioni per le date del festival).
@@ -288,21 +239,153 @@
 
   <!-- CDN JAVASCRIPT DI SWIPER 14.4.0 -->
   <script src="https://cdn.jsdelivr.net/npm/swiper@14.4.0/swiper-bundle.min.js"></script>
-  
-  <!-- ATTIVAZIONE ORIZZONTALE FLUIDA (No autoplay, 1 slide alla volta) -->
+  <!-- CDN JAVASCRIPT DI SUPABASE (se necessario copialo dalla riga 42 di programma.html) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js"></script>
+
   <script>
-    const swiper = new Swiper('.swiper', {
-      slidesPerView: 1,
-      spaceBetween: 0,
-      loop: false,
-      
-      navigation: {
-        nextEl: '.swiper-button-next',
-        prevEl: '.swiper-button-prev',
-      },
-    });
+    const SUPABASE_URL = 'https://ymkvkzbgfjzezmiqhwny.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_KiI9w7qTRKJyNyyIkllTpA_qYKHvL6y';
+    const clientSupabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function formattaDataBreve(dataIso) {
+      const [anno, mese, giorno] = dataIso.split('-').map(Number);
+      const data = new Date(anno, mese - 1, giorno);
+      return new Intl.DateTimeFormat('it-IT', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'long'
+      }).format(data);
+    }
+
+    async function caricaInfoSedi() {
+      const statoGalleria = document.getElementById('stato-galleria');
+      const boxSwiper = document.getElementById('galleria-sedi');
+      const wrapper = document.getElementById('galleria-wrapper');
+      const statoSedi = document.getElementById('stato-sedi');
+      const listaSedi = document.getElementById('lista-sedi');
+
+      try {
+        const [resSedi, resEventi] = await Promise.all([
+          clientSupabase.from('sedi').select('*').order('id', { ascending: true }),
+          clientSupabase.from('eventi').select('*').order('id', { ascending: true })
+        ]);
+
+        if (resSedi.error || resEventi.error) {
+          throw resSedi.error || resEventi.error;
+        }
+
+        const sedi = resSedi.data;
+        const eventi = resEventi.data || [];
+
+        if (!Array.isArray(sedi) || sedi.length === 0) {
+          statoGalleria.textContent = 'Nessuna sede disponibile al momento.';
+          statoSedi.textContent = 'Nessuna sede disponibile al momento.';
+          return;
+        }
+
+        // 1. Crea le slide della galleria
+        sedi.forEach((sede) => {
+          const slide = document.createElement('div');
+          slide.className = 'swiper-slide';
+
+          const img = document.createElement('img');
+          img.src = sede.immagine;
+          img.alt = sede.immagine_alt || '';
+          img.width = 1200;
+          img.height = 600;
+
+          const caption = document.createElement('div');
+          caption.className = 'gallery-caption';
+
+          const titolo = document.createElement('h3');
+          titolo.textContent = sede.luogo;
+
+          const indirizzo = document.createElement('p');
+          indirizzo.textContent = sede.indirizzo;
+
+          caption.append(titolo, indirizzo);
+          slide.append(img, caption);
+          wrapper.appendChild(slide);
+        });
+
+        statoGalleria.remove();
+        boxSwiper.hidden = false;
+
+        // 2. Avvia Swiper SOLO DOPO che le foto sono arrivate (con le tue stesse impostazioni)
+        new Swiper('.swiper', {
+          slidesPerView: 1,
+          spaceBetween: 0,
+          loop: false,
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+
+        // 3. Crea le schede delle sedi con i relativi eventi
+        statoSedi.remove();
+
+        sedi.forEach((sede) => {
+          const eventiOspitati = eventi.filter((ev) => ev.sede_id === sede.id);
+
+          const card = document.createElement('li');
+          card.className = 'direction-item';
+
+          const luogoEl = document.createElement('p');
+          const strongLuogo = document.createElement('strong');
+          strongLuogo.textContent = sede.luogo;
+          luogoEl.appendChild(strongLuogo);
+
+          const nomeEl = document.createElement('h3');
+          nomeEl.textContent = sede.nome;
+
+          const indirizzoEl = document.createElement('p');
+          indirizzoEl.textContent = sede.indirizzo;
+
+          const linkP = document.createElement('p');
+          const linkMaps = document.createElement('a');
+          linkMaps.className = 'maps-trigger';
+          linkMaps.href = `https://www.google.` + `com/maps/search/?api=1&query=` + encodeURIComponent(sede.indirizzo);
+          linkMaps.target = '_blank';
+          linkMaps.rel = 'noopener noreferrer';
+          linkMaps.textContent = 'Ottieni indicazioni (Google Maps)';
+          linkP.appendChild(linkMaps);
+
+          const titoloEventi = document.createElement('p');
+          const strongEventi = document.createElement('strong');
+          strongEventi.textContent = 'Eventi ospitati:';
+          titoloEventi.appendChild(strongEventi);
+
+          card.append(luogoEl, nomeEl, indirizzoEl, linkP, titoloEventi);
+
+          if (eventiOspitati.length === 0) {
+            const vuoto = document.createElement('p');
+            vuoto.textContent = 'Nessun evento in programma in questa sede.';
+            card.appendChild(vuoto);
+          } else {
+            const ulEventi = document.createElement('ul');
+            eventiOspitati.forEach((ev) => {
+              const li = document.createElement('li');
+              li.textContent = `${ev.titolo} — ${formattaDataBreve(ev.data)}, ${ev.orario}`;
+              ulEventi.appendChild(li);
+            });
+            card.appendChild(ulEventi);
+          }
+
+          listaSedi.appendChild(card);
+        });
+
+      } catch (errore) {
+        console.error('Errore Supabase in info.html:', errore);
+        statoGalleria.textContent = 'Impossibile caricare la galleria delle sedi al momento.';
+        statoSedi.textContent = 'Impossibile caricare le schede delle sedi al momento.';
+      }
+    }
+
+    caricaInfoSedi();
   </script>
-    <script>
+
+  <script>
     async function caricaMeteoTorino() {
       const boxMeteo = document.getElementById('box-meteo');
       const urlApi = 'https://api.open-meteo.com/v1/forecast?latitude=45.0703&longitude=7.6869&current=temperature_2m,wind_speed_10m&timezone=Europe%2FRome';
@@ -317,8 +400,6 @@
         const dati = await risposta.json();
         const attuale = dati.current;
         const unita = dati.current_units;
-
-        // Estrae solo l'orario (es. "12:30") dalla stringa "2026-11-24T12:30"
         const oraRilevazione = attuale.time.split('T')[1];
 
         boxMeteo.innerHTML = `
@@ -338,9 +419,3 @@
   </script>
 </body>
 </html>
-
-
-
-
-
-
